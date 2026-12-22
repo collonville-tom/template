@@ -24,7 +24,7 @@
       <id>compiler</id>
       <properties>
         <jenkins-url>http://collonvillethomas.freeboxos.fr:58153</jenkins-url>
-        <SETTINGS_JAVA_HOME>${JAVA_HOME_8}</SETTINGS_JAVA_HOME>
+        <SETTINGS_JAVA_HOME>${JAVA_HOME}</SETTINGS_JAVA_HOME>
       </properties>
     </profile>
     <profile>

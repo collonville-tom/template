@@ -1,62 +1,112 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project
-  xmlns="http://maven.apache.org/POM/4.0.0"
+<project xmlns="http://maven.apache.org/POM/4.0.0"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.tc.template</groupId>
   <artifactId>presentation-sp-template</artifactId>
   <version>0.1.0</version>
+  <packaging>pom</packaging>
   <name>${project.artifactId}-${project.version}</name>
-  <description>Presentation  template</description>
+  <description>Presentation et article template autonome (sans parent)</description>
+
   <properties>
-    <revealjs.version>3.9.2</revealjs.version>
-    <asciidoctor-revealjs.version>1.0.4</asciidoctor-revealjs.version>
-    <project.slides.directory>${project.build.directory}/docs/slides/${project.name}</project.slides.directory>
-    <project.site.directory>${project.build.directory}/docs/sites/${project.name}</project.site.directory>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <download.maven.plugin.version>2.0.0</download.maven.plugin.version>
+    <asciidoctor.maven.plugin.version>3.2.0</asciidoctor.maven.plugin.version>
+    <asciidoctorj.version>3.0.1</asciidoctorj.version>
+    <asciidoctorj.pdf.version>2.3.28</asciidoctorj.pdf.version>
+    <asciidoctorj.diagram.version>3.2.1</asciidoctorj.diagram.version>
+    <asciidoctorj.revealjs.version>5.2.0</asciidoctorj.revealjs.version>
+    <revealjs.version>5.2.1</revealjs.version>
+    <revealjs.theme>white</revealjs.theme>
+    <revealjs.transition>fade</revealjs.transition>
+    <asciidoctor.source.directory>${project.basedir}/src</asciidoctor.source.directory>
+    <asciidoctor.source.highlighter>rouge</asciidoctor.source.highlighter>
+    <project.docs.directory>${project.build.directory}/docs</project.docs.directory>
+    <project.pdf.directory>${project.docs.directory}/pdf/${project.name}</project.pdf.directory>
+    <project.slides.directory>${project.docs.directory}/slides/${project.name}</project.slides.directory>
+    <project.site.directory>${project.docs.directory}/sites/${project.name}</project.site.directory>
   </properties>
-  <!-- mvn clean process-resources -->
+
+  <!-- Compatible Java 21+ : mvn clean process-resources (ou mvn clean package) -->
   <build>
     <pluginManagement>
       <plugins>
         <plugin>
-          <groupId>com.googlecode.maven-download-plugin</groupId>
+          <groupId>io.github.download-maven-plugin</groupId>
           <artifactId>download-maven-plugin</artifactId>
-          <version>1.3.0</version>
+          <version>${download.maven.plugin.version}</version>
+          <executions>
+            <execution>
+              <id>install-revealjs</id>
+              <phase>generate-resources</phase>
+              <goals>
+                <goal>wget</goal>
+              </goals>
+              <configuration>
+                <url>https://github.com/hakimel/reveal.js/archive/refs/tags/${revealjs.version}.zip</url>
+                <unpack>true</unpack>
+                <outputFileName>reveal.js-${revealjs.version}.zip</outputFileName>
+                <outputDirectory>${project.slides.directory}</outputDirectory>
+              </configuration>
+            </execution>
+          </executions>
         </plugin>
         <plugin>
           <groupId>org.asciidoctor</groupId>
           <artifactId>asciidoctor-maven-plugin</artifactId>
-          <version>1.5.6</version>
+          <version>${asciidoctor.maven.plugin.version}</version>
           <dependencies>
-            <dependency>
-              <groupId>org.jruby</groupId>
-              <artifactId>jruby-complete</artifactId>
-              <version>1.7.26</version>
-            </dependency>
             <dependency>
               <groupId>org.asciidoctor</groupId>
               <artifactId>asciidoctorj</artifactId>
-              <version>1.5.6</version>
+              <version>${asciidoctorj.version}</version>
             </dependency>
             <dependency>
               <groupId>org.asciidoctor</groupId>
               <artifactId>asciidoctorj-pdf</artifactId>
-              <version>1.5.0-alpha.16</version>
+              <version>${asciidoctorj.pdf.version}</version>
             </dependency>
             <dependency>
               <groupId>org.asciidoctor</groupId>
               <artifactId>asciidoctorj-diagram</artifactId>
-              <version>1.5.10</version>
+              <version>${asciidoctorj.diagram.version}</version>
+            </dependency>
+            <dependency>
+              <groupId>org.asciidoctor</groupId>
+              <artifactId>asciidoctorj-revealjs</artifactId>
+              <version>${asciidoctorj.revealjs.version}</version>
             </dependency>
           </dependencies>
           <configuration>
-            <sourceDirectory>src</sourceDirectory>
+            <sourceDirectory>${asciidoctor.source.directory}</sourceDirectory>
             <requires>
               <require>asciidoctor-diagram</require>
             </requires>
           </configuration>
           <executions>
+            <execution>
+              <id>generate-pdf-doc</id>
+              <phase>generate-resources</phase>
+              <goals>
+                <goal>process-asciidoc</goal>
+              </goals>
+              <configuration>
+                <outputDirectory>${project.pdf.directory}</outputDirectory>
+                <backend>pdf</backend>
+                <attributes>
+                  <source-highlighter>${asciidoctor.source.highlighter}</source-highlighter>
+                  <icons>font</icons>
+                  <pagenums />
+                  <toc />
+                  <idprefix />
+                  <idseparator>-</idseparator>
+                  <sourcedir>${project.basedir}/src/code</sourcedir>
+                  <imagesoutdir>${project.build.directory}/generated-docs/img</imagesoutdir>
+                </attributes>
+              </configuration>
+            </execution>
             <execution>
               <id>generate-slides</id>
               <phase>process-resources</phase>
@@ -66,13 +116,12 @@
               <configuration>
                 <outputDirectory>${project.slides.directory}</outputDirectory>
                 <backend>revealjs</backend>
-                <templateDir>${project.build.directory}/asciidoctor-reveal.js-${asciidoctor-revealjs.version}/templates/slim</templateDir>
-                <sourceHighlighter>coderay</sourceHighlighter>
                 <attributes>
+                  <source-highlighter>${asciidoctor.source.highlighter}</source-highlighter>
                   <revealjsdir>reveal.js-${revealjs.version}</revealjsdir>
-                  <sourcedir>${basedir}/src/code</sourcedir>
-                  <revealjs_theme>white</revealjs_theme>
-                  <revealjs_transition>fade</revealjs_transition>
+                  <sourcedir>${project.basedir}/src/code</sourcedir>
+                  <revealjs_theme>${revealjs.theme}</revealjs_theme>
+                  <revealjs_transition>${revealjs.transition}</revealjs_transition>
                   <project-version>${project.version}</project-version>
                 </attributes>
               </configuration>
@@ -85,63 +134,15 @@
               </goals>
               <configuration>
                 <outputDirectory>${project.site.directory}</outputDirectory>
-                <sourceHighlighter>coderay</sourceHighlighter>
-                <backend>html</backend>
+                <backend>html5</backend>
                 <attributes>
-                  <toc/>
-                  <linkcss>false</linkcss>
-                </attributes>
-              </configuration>
-            </execution>
-            <execution>
-              <id>generate-pdf-doc</id>
-              <phase>generate-resources</phase>
-              <goals>
-                <goal>process-asciidoc</goal>
-              </goals>
-              <configuration>
-                <backend>pdf</backend>
-                <sourceHighlighter>coderay</sourceHighlighter>
-                <attributes>
+                  <source-highlighter>${asciidoctor.source.highlighter}</source-highlighter>
                   <icons>font</icons>
-                  <pagenums />
                   <toc />
-                  <idprefix />
-                  <idseparator>-</idseparator>
-                  <imagesdir>${project.build.directory}/generated-docs/img</imagesdir>
+                  <linkcss>false</linkcss>
+                  <sourcedir>${project.basedir}/src/code</sourcedir>
+                  <project-version>${project.version}</project-version>
                 </attributes>
-              </configuration>
-            </execution>
-          </executions>
-        </plugin>
-        <plugin>
-          <groupId>com.googlecode.maven-download-plugin</groupId>
-          <artifactId>download-maven-plugin</artifactId>
-          <executions>
-            <execution>
-              <id>install-asciidoctor-revealjs</id>
-              <phase>generate-resources</phase>
-              <goals>
-                <goal>wget</goal>
-              </goals>
-              <configuration>
-                <url>https://github.com/asciidoctor/asciidoctor-reveal.js/archive/v${asciidoctor-revealjs.version}.zip</url>
-                <unpack>true</unpack>
-                <outputFileName>asciidoctor-reveal.js-${asciidoctor-revealjs.version}.zip</outputFileName>
-                <outputDirectory>${project.build.directory}</outputDirectory>
-              </configuration>
-            </execution>
-            <execution>
-              <id>install-revealjs</id>
-              <phase>generate-resources</phase>
-              <goals>
-                <goal>wget</goal>
-              </goals>
-              <configuration>
-                <url>https://github.com/hakimel/reveal.js/archive/${revealjs.version}.zip</url>
-                <unpack>true</unpack>
-                <outputFileName>reveal.js-${revealjs.version}.zip</outputFileName>
-                <outputDirectory>${project.slides.directory}</outputDirectory>
               </configuration>
             </execution>
           </executions>
@@ -150,7 +151,7 @@
     </pluginManagement>
     <plugins>
       <plugin>
-        <groupId>com.googlecode.maven-download-plugin</groupId>
+        <groupId>io.github.download-maven-plugin</groupId>
         <artifactId>download-maven-plugin</artifactId>
       </plugin>
       <plugin>

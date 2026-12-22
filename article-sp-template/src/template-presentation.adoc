@@ -1,17 +1,15 @@
-= Template       
-:customcss: template-pres.css                                                      
-Version 0.1.0, 26/10/2020                                              
-
- 
-:sectnums:                                                          
-:toc:                                                           
-:toclevels: 4                                                       
-:toc-title: Plan                                            
-:description: Document de presentation template                          
-:keywords: template                                                 
-:imagesdir: ./img       
-:source-highlighter: pygments
-:pygments-style: emacs
+= Template
+Collonville Thomas
+Version 0.1.0, --/--/2026
+:customcss: template-pres.css
+:sectnums:
+:toc:
+:toclevels: 4
+:toc-title: Plan
+:description: Document de presentation template
+:keywords: template
+:imagesdir: ./img
+:source-highlighter: rouge
 :icons: font
 :nofooter:
 
@@ -25,21 +23,24 @@ ifeval::["{backend}"=="revealjs"]
 :presentation:
 endif::[]
 
+ifdef::article[]
+
+== Introduction
+
+Contenu de l'article.
+
+endif::[]
+
 ifdef::presentation[]
 
 == Un slide chapitre
 
-
+* Point cle 1
+* Point cle 2
 
 === Un slide sous chapitre
 
-
+* Detail 1
+* Detail 2
 
 endif::[]
-
-
-
-
-
-
-
